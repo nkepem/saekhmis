@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saekhmis — Temple Solaire · exercices guidés</title>
+<style>
+  :root{--basalte:#14100E;--or:#C9A227;--sang:#8E2B1C;--albatre:#E8DCC0;--muted:#9a8a6a}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:radial-gradient(120% 80% at 50% -5%,#241a12,#14100E 55%,#0a0706);color:var(--albatre);
+    font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  a.btn{display:inline-block;text-decoration:none;background:var(--or);color:#1a1206;font-weight:700;
+    padding:14px 28px;border-radius:32px;letter-spacing:.3px}
+  a.btn.ghost{background:transparent;color:var(--albatre);border:1px solid #4a3a1c}
+
+  /* Hero */
+  header{text-align:center;padding:70px 22px 40px}
+  .eyebrow{color:var(--or);text-transform:uppercase;letter-spacing:6px;font-size:12px}
+  h1{font-family:Georgia,serif;font-size:56px;letter-spacing:1px;margin:.15em 0 .05em}
+  .lead{color:var(--muted);font-style:italic;font-size:20px;max-width:620px;margin:0 auto 26px}
+  .disc{width:200px;height:200px;border-radius:50%;margin:6px auto 30px;
+    background:radial-gradient(circle at 50% 42%,#F4D77A,#C9A227 42%,#8a6a12 78%,#4a370a);
+    box-shadow:0 0 80px 10px rgba(201,162,39,.35),inset 0 0 46px rgba(120,80,0,.5);
+    animation:breathe 9s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.12)}}
+  @media(prefers-reduced-motion:reduce){.disc{animation:none}}
+
+  section{padding:44px 0;border-top:1px solid #2a2012}
+  h2{font-family:Georgia,serif;font-size:30px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cell{background:linear-gradient(180deg,#1d1712,#161009);border:1px solid #3a2c17;border-radius:16px;padding:20px}
+  .cell .cat{color:var(--or);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .cell h3{font-family:Georgia,serif;font-size:21px;margin:6px 0 4px}
+  .cell p{color:var(--muted);font-size:14px;margin:0}
+  .steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .steps li{padding-left:30px;position:relative}
+  .steps li:before{content:"◆";position:absolute;left:0;color:var(--sang)}
+  .cta{text-align:center;padding:56px 22px}
+  form{display:flex;gap:10px;max-width:440px;margin:18px auto 8px;flex-wrap:wrap;justify-content:center}
+  input{flex:1;min-width:220px;background:#161009;border:1px solid #3a2c17;border-radius:32px;color:var(--albatre);padding:14px 18px;font-family:inherit}
+  .fine{color:var(--muted);font-size:13px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:30px;border-top:1px solid #2a2012}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:40px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Saekhmis · Temple Solaire</div>
+  <h1>Entre dans le temple</h1>
+  <p class="lead">Des exercices guidés du corps et de l'imaginal, séquencés en un parcours — sous le disque solaire de Sekhmet.</p>
+  <div class="disc"></div>
+  <a class="btn" href="app.html">Commencer une séance</a>
+  &nbsp;<a class="btn ghost" href="#pratiques">Voir les pratiques</a>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>Ce que c'est</h2>
+    <p class="sub">Ni méditation vague, ni cours théorique : un <b>compagnon de pratique</b> qui te guide pas à pas.</p>
+    <ul class="steps">
+      <li><b>Guidé, à ton rythme</b> — chaque étape s'affiche et se dit à voix haute ; le disque solaire respire avec toi.</li>
+      <li><b>Un parcours, pas un fouillis</b> — tu débloques les pratiques dans l'ordre, des fondations à l'imaginal.</li>
+      <li><b>Un journal qui reste chez toi</b> — note l'intensité de chaque séance, suis ton chemin. Aucune donnée ne sort de ton appareil.</li>
+      <li><b>Hors-ligne</b> — installe-le comme une appli, pratique partout.</li>
+    </ul>
+  </section>
+
+  <section id="pratiques">
+    <h2>Les pratiques</h2>
+    <p class="sub">Cinq pratiques, en parcours — d'autres viendront.</p>
+    <div class="grid">
+      <div class="cell"><div class="cat">Fondations</div><h3>Le Souffle de la Lionne</h3><p>Ancrage & respiration. 4 min.</p></div>
+      <div class="cell"><div class="cat">Souffle & énergie</div><h3>Le Cœur de Braise</h3><p>Chaleur du centre. 4 min.</p></div>
+      <div class="cell"><div class="cat">Conscience du corps</div><h3>Les Deux Rives</h3><p>Sentir l'asymétrie du corps. 5 min.</p></div>
+      <div class="cell"><div class="cat">Imaginal</div><h3>Le Disque Solaire</h3><p>Devenir vaste, sous le soleil. 5 min.</p></div>
+      <div class="cell"><div class="cat">Rencontre</div><h3>La Rencontre</h3><p>Face à la lionne solaire. 6 min.</p></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Rejoins les premiers pratiquants</h2>
+    <p class="sub">Le temple s'agrandit. Laisse ton e-mail pour être prévenu des nouvelles pratiques (audio, parcours complet).</p>
+    <form action="https://formspree.io/f/xbdvnqzq" method="POST">
+      <input type="email" name="email" required placeholder="ton@email.fr" aria-label="e-mail">
+      <input type="hidden" name="_subject" value="Nouvelle inscription Saekhmis">
+      <input type="hidden" name="_next" value="merci.html">
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">Me prévenir</button>
+      <div class="fine" style="width:100%">Zéro spam. Juste les grandes annonces.</div>
+    </form>
+    <p style="margin-top:22px"><a class="btn" href="app.html">Ou commence tout de suite →</a></p>
+  </section>
+
+</div>
+
+<footer>
+  Saekhmis · Temple Solaire — exercices originaux inspirés des traditions somatiques et de la mythologie solaire égyptienne (domaine public). Objet de pratique personnelle.
+</footer>
+</body>
+</html>

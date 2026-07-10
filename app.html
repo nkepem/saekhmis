@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Saekhmis — Temple Solaire</title>
+<style>
+  :root{
+    --basalte:#14100E; --basalte-2:#1d1712; --or:#C9A227; --sang:#8E2B1C;
+    --albatre:#E8DCC0; --nuit:#1C2A3A; --muted:#9a8a6a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(120% 90% at 50% -10%, #241a12 0%, var(--basalte) 55%, #0c0908 100%);
+    color:var(--albatre); font-family:"Segoe UI",system-ui,sans-serif; line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:44px 22px 80px}
+  .eyebrow{color:var(--or);text-transform:uppercase;letter-spacing:5px;font-size:12px}
+  h1{font-family:Georgia,serif;font-size:44px;font-weight:700;letter-spacing:1px;margin:.2em 0 .1em}
+  .tagline{color:var(--muted);font-style:italic;margin:0 0 22px}
+
+  .disc{width:170px;height:170px;border-radius:50%;margin:22px auto;position:relative;
+    background:radial-gradient(circle at 50% 42%, #F4D77A 0%, var(--or) 42%, #8a6a12 78%, #4a370a 100%);
+    box-shadow:0 0 60px 6px rgba(201,162,39,.35), inset 0 0 40px rgba(120,80,0,.5);animation:idle 6s ease-in-out infinite}
+  .disc.breathe{animation:breathe 9.5s ease-in-out infinite}
+  @keyframes idle{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  @keyframes breathe{0%,100%{transform:scale(.86);box-shadow:0 0 40px 2px rgba(201,162,39,.25)}
+    45%,55%{transform:scale(1.22);box-shadow:0 0 90px 14px rgba(201,162,39,.5)}}
+  @media (prefers-reduced-motion:reduce){.disc,.disc.breathe{animation:none}}
+
+  .cards{display:grid;gap:16px;margin-top:24px}
+  .card{background:linear-gradient(180deg,var(--basalte-2),#161009);border:1px solid #3a2c17;border-radius:16px;
+    padding:20px 22px;cursor:pointer;transition:.2s;position:relative}
+  .card:hover{border-color:var(--or);transform:translateY(-2px)}
+  .card .cat{color:var(--or);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .card h3{font-family:Georgia,serif;margin:6px 0 2px;font-size:24px}
+  .card .sub{color:var(--muted);font-size:15px}
+  .card .meta{margin-top:12px;font-size:13px;color:var(--muted);display:flex;gap:16px}
+  .card .meta b{color:var(--albatre);font-weight:600}
+  .card.locked{opacity:.45;cursor:not-allowed}
+  .card.locked:hover{border-color:#3a2c17;transform:none}
+  .lock{position:absolute;top:16px;right:18px;font-size:13px;color:var(--muted)}
+  .done{position:absolute;top:16px;right:18px;color:var(--or);font-size:13px}
+
+  h2.sec{font-family:Georgia,serif;font-size:22px;margin:44px 0 12px;border-bottom:1px solid #3a2c17;padding-bottom:8px}
+  .hist{font-size:14px;color:var(--muted)}
+  .hist .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #241a12}
+  .hist .dots{color:var(--sang);letter-spacing:2px}
+  .empty{color:var(--muted);font-style:italic}
+
+  #player{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 30%, #241a12 0%, var(--basalte) 60%, #0a0706 100%);
+    display:none;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;z-index:10}
+  #player.show{display:flex}
+  .p-top{position:absolute;top:16px;right:18px}
+  .p-cat{color:var(--or);letter-spacing:4px;text-transform:uppercase;font-size:12px}
+  .p-title{font-family:Georgia,serif;font-size:25px;margin:2px 0 6px}
+  .step{font-family:Georgia,serif;font-size:24px;line-height:1.5;max-width:560px;min-height:120px;display:flex;align-items:center;justify-content:center;margin:8px auto}
+  .timer{font-variant-numeric:tabular-nums;font-size:38px;color:var(--or);font-family:Georgia,serif;letter-spacing:2px}
+  .bar{width:min(520px,88vw);height:4px;background:#2a2012;border-radius:3px;margin:16px auto;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sang),var(--or));transition:width .4s}
+  .ctrls{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  button{font-family:inherit;font-size:15px;border-radius:30px;border:1px solid #4a3a1c;background:#1d1712;color:var(--albatre);padding:11px 18px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--or)}
+  button.primary{background:var(--or);color:#1a1206;border-color:var(--or);font-weight:700}
+  button.ghost{background:transparent}
+  .iconbtn{border-radius:50%;width:42px;height:42px;padding:0;font-size:18px}
+
+  #end{display:none;max-width:520px;margin:0 auto;text-align:center}
+  #end.show{display:block}
+  .intensity{display:flex;gap:10px;justify-content:center;margin:14px 0}
+  .intensity span{width:34px;height:34px;border-radius:50%;border:1px solid #4a3a1c;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+  .intensity span.on{background:var(--sang);color:#fff;border-color:var(--sang)}
+  textarea{width:100%;min-height:90px;background:#161009;border:1px solid #3a2c17;border-radius:12px;color:var(--albatre);padding:12px;font-family:inherit;resize:vertical}
+  .hint{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="home" class="wrap">
+  <div class="eyebrow">Saekhmis · Temple Solaire</div>
+  <h1>Entre dans le temple</h1>
+  <p class="tagline">Un parcours d'exercices du corps et de l'imaginal, sous le disque solaire.</p>
+  <div class="disc"></div>
+  <div class="cards" id="cards"></div>
+  <h2 class="sec">Ton journal</h2>
+  <div class="hist" id="hist"></div>
+</div>
+
+<div id="player">
+  <div class="p-top"><button class="iconbtn ghost" id="btnAudio" title="Voix guidée">🔊</button></div>
+  <div class="p-cat" id="pCat"></div>
+  <div class="p-title" id="pTitle"></div>
+  <div class="disc" id="pDisc" style="width:148px;height:148px"></div>
+  <div class="step" id="pStep"></div>
+  <div class="timer" id="pTimer">00:00</div>
+  <div class="bar"><i id="pBar"></i></div>
+  <div id="pControls" class="ctrls">
+    <button class="ghost" id="btnQuit">Quitter</button>
+    <button id="btnPrev">‹ Précédent</button>
+    <button class="primary" id="btnPlay">Pause</button>
+    <button id="btnNext">Suivant ›</button>
+  </div>
+  <div id="end">
+    <div class="p-cat">Séance terminée</div>
+    <div class="p-title" id="endTitle">Comment te sens-tu ?</div>
+    <div class="hint">Intensité de l'expérience</div>
+    <div class="intensity" id="intensity"></div>
+    <textarea id="note" placeholder="Une trace, une sensation, une image… (facultatif)"></textarea>
+    <div class="ctrls">
+      <button class="ghost" id="btnSkipJournal">Passer</button>
+      <button class="primary" id="btnSaveJournal">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="exercises.js"></script>
+<script>
+(function(){
+  const EX = window.SEKHMET_EXERCISES || [];
+  const $ = s => document.querySelector(s);
+  const KEY="sekhmet.journal", CKEY="sekhmet.completed", AKEY="sekhmet.audio";
+  const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+  const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const completed=()=>new Set(load(CKEY));
+  let audioOn = localStorage.getItem(AKEY)!=="off";
+
+  // ---- Home + parcours (déblocage progressif) ----
+  function unlockedIdx(){ const c=completed(); const u=[]; for(let i=0;i<EX.length;i++){ u[i]= i===0 || c.has(EX[i-1].id); } return u; }
+  function renderHome(){
+    const u=unlockedIdx(), c=completed();
+    $("#cards").innerHTML = EX.map((e,i)=>`
+      <div class="card ${u[i]?'':'locked'}" data-i="${i}">
+        ${c.has(e.id)?'<div class="done">✦ accompli</div>': (u[i]?'':'<div class="lock">🔒 verrouillé</div>')}
+        <div class="cat">${e.category}</div>
+        <h3>${e.title}</h3>
+        <div class="sub">${e.subtitle}</div>
+        <div class="meta"><span>Niveau <b>${e.level}</b></span><span><b>${e.minutes}</b> min</span><span><b>${e.steps.length}</b> étapes</span></div>
+        ${u[i]?'':`<div class="meta"><span>Termine « ${EX[i-1].title} » pour débloquer</span></div>`}
+      </div>`).join("");
+    document.querySelectorAll(".card").forEach(card=>{ const i=+card.dataset.i;
+      if(u[i]) card.onclick=()=>startExercise(EX[i]); });
+    renderHistory();
+  }
+  function renderHistory(){ const h=load(KEY);
+    $("#hist").innerHTML = h.length ? h.slice(-8).reverse().map(r=>`
+      <div class="row"><span>${r.date} · ${r.title}</span><span class="dots">${"◆".repeat(r.intensity||0)}</span></div>`).join("")
+      : `<div class="empty">Aucune séance pour l'instant. Choisis un exercice ci-dessus.</div>`;
+  }
+
+  // ---- Audio : voix guidée (TTS) + cloche (Web Audio) ----
+  let actx;
+  function bell(){ if(!audioOn) return; try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=528; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.22, actx.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+1.6);
+    o.start(); o.stop(actx.currentTime+1.7);
+  }catch(e){} }
+  function speak(t){ if(!audioOn||!window.speechSynthesis) return;
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=.9; speechSynthesis.speak(u);}catch(e){} }
+  function stopSpeak(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+  $("#btnAudio").onclick=()=>{ audioOn=!audioOn; localStorage.setItem(AKEY, audioOn?"on":"off");
+    $("#btnAudio").textContent=audioOn?"🔊":"🔇"; if(!audioOn) stopSpeak(); };
+  $("#btnAudio").textContent = audioOn?"🔊":"🔇";
+
+  // ---- Player ----
+  let cur=null, idx=0, remaining=0, tick=null, paused=false;
+  function startExercise(e){ cur=e; idx=0; paused=false;
+    $("#end").classList.remove("show"); $("#pControls").style.display="flex"; $("#btnPlay").textContent="Pause";
+    $("#pCat").textContent=e.category; $("#pTitle").textContent=e.title;
+    $("#player").classList.add("show"); loadStep(); }
+  function loadStep(){ const s=cur.steps[idx];
+    $("#pStep").textContent=s.text;
+    $("#pDisc").classList.toggle("breathe", s.type==="respiration");
+    remaining=s.seconds; updateTimer(); updateBar();
+    bell(); setTimeout(()=>speak(s.text),450);
+    startTick(); }
+  function startTick(){ clearInterval(tick); if(paused) return;
+    tick=setInterval(()=>{ remaining--; updateTimer(); if(remaining<=0) next(); },1000); }
+  function updateTimer(){ const m=Math.max(0,remaining);
+    $("#pTimer").textContent=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+  function updateBar(){ $("#pBar").style.width=(idx/cur.steps.length*100)+"%"; }
+  function next(){ if(idx<cur.steps.length-1){ idx++; loadStep(); } else finish(); }
+  function prev(){ if(idx>0){ idx--; loadStep(); } }
+  function finish(){ clearInterval(tick); stopSpeak(); $("#pBar").style.width="100%";
+    $("#pControls").style.display="none"; $("#end").classList.add("show"); renderIntensity();
+    const c=completed(); c.add(cur.id); save(CKEY,[...c]); }
+
+  $("#btnPlay").onclick=()=>{ paused=!paused; $("#btnPlay").textContent=paused?"Reprendre":"Pause";
+    if(paused){ clearInterval(tick); stopSpeak(); } else startTick(); };
+  $("#btnNext").onclick=next; $("#btnPrev").onclick=prev;
+  $("#btnQuit").onclick=()=>{ clearInterval(tick); stopSpeak(); $("#player").classList.remove("show"); renderHome(); };
+
+  // ---- Journal ----
+  let intensity=0;
+  function renderIntensity(){ intensity=0;
+    $("#intensity").innerHTML=[1,2,3,4,5].map(n=>`<span data-n="${n}">${n}</span>`).join("");
+    document.querySelectorAll("#intensity span").forEach(s=>s.onclick=()=>{ intensity=+s.dataset.n;
+      document.querySelectorAll("#intensity span").forEach(x=>x.classList.toggle("on",+x.dataset.n<=intensity)); });
+    $("#note").value=""; }
+  function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  $("#btnSaveJournal").onclick=()=>{ const h=load(KEY);
+    h.push({date:todayStr(), title:cur.title, intensity, note:$("#note").value.trim()}); save(KEY,h);
+    $("#player").classList.remove("show"); renderHome(); };
+  $("#btnSkipJournal").onclick=()=>{ $("#player").classList.remove("show"); renderHome(); };
+
+  renderHome();
+  // Démo : ?play=<id> ouvre directement un exercice (pour aperçu)
+  const pid=new URLSearchParams(location.search).get("play");
+  if(pid){ const e=EX.find(x=>x.id===pid); if(e){ audioOn=false; startExercise(e); } }
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}</script>
+</body>
+</html>
