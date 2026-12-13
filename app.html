@@ -41,20 +41,30 @@
   .card .sub{color:var(--muted);font-size:15px}
   .card .meta{margin-top:12px;font-size:13px;color:var(--muted);display:flex;gap:16px}
   .card .meta b{color:var(--albatre);font-weight:600}
-  .card.locked{opacity:.45;cursor:not-allowed}
+  /* Verrouillé : pas d'opacité (elle faisait chuter le contraste du texte), on distingue par la bordure et la couleur du titre */
+  .card.locked{border-style:dashed;cursor:not-allowed}
+  .card.locked h3{color:var(--muted)}
   .card.locked:hover{border-color:#3a2c17;transform:none}
+  /* Le titre est un vrai bouton : atteignable et activable au clavier */
+  .card-btn{font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:0;margin:0;text-align:left;cursor:inherit;transition:none}
+  .card-btn:hover{border-color:transparent}
+  .card:focus-within{border-color:var(--or)}
+  :focus-visible{outline:3px solid #F4D77A;outline-offset:3px}
   .lock{position:absolute;top:16px;right:18px;font-size:13px;color:var(--muted)}
   .done{position:absolute;top:16px;right:18px;color:var(--or);font-size:13px}
 
   h2.sec{font-family:Georgia,serif;font-size:22px;margin:44px 0 12px;border-bottom:1px solid #3a2c17;padding-bottom:8px}
   .hist{font-size:14px;color:var(--muted)}
   .hist .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #241a12}
-  .hist .dots{color:var(--sang);letter-spacing:2px}
+  .hist .dots{color:var(--or);letter-spacing:2px}
   .empty{color:var(--muted);font-style:italic}
 
   #player{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 30%, #241a12 0%, var(--basalte) 60%, #0a0706 100%);
-    display:none;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;z-index:10}
+    display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:26px;text-align:center;z-index:10;
+    overflow-y:auto}
   #player.show{display:flex}
+  /* Centrage vertical sans rogner le haut quand le contenu dépasse (zoom 200 %, paysage) : les marges auto tombent à 0 en cas de débordement */
+  #player::before,#player::after{content:"";margin:auto}
   .p-top{position:absolute;top:16px;right:18px}
   .p-cat{color:var(--or);letter-spacing:4px;text-transform:uppercase;font-size:12px}
   .p-title{font-family:Georgia,serif;font-size:25px;margin:2px 0 6px}
@@ -71,10 +81,16 @@
 
   #end{display:none;max-width:520px;margin:0 auto;text-align:center}
   #end.show{display:block}
+  fieldset.intensity-set{border:0;padding:0;margin:0}
+  fieldset.intensity-set legend{padding:0;margin:0 auto}
   .intensity{display:flex;gap:10px;justify-content:center;margin:14px 0}
-  .intensity span{width:34px;height:34px;border-radius:50%;border:1px solid #4a3a1c;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+  .intensity label{position:relative;display:block}
+  /* Boutons radio natifs (clavier, flèches, lecteurs d'écran), masqués visuellement mais focalisables */
+  .intensity input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .intensity span{width:34px;height:34px;border-radius:50%;border:1px solid var(--muted);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
   .intensity span.on{background:var(--sang);color:#fff;border-color:var(--sang)}
-  textarea{width:100%;min-height:90px;background:#161009;border:1px solid #3a2c17;border-radius:12px;color:var(--albatre);padding:12px;font-family:inherit;resize:vertical}
+  .intensity input:focus-visible + span{outline:3px solid #F4D77A;outline-offset:3px}
+  textarea{width:100%;min-height:90px;background:#161009;border:1px solid var(--muted);border-radius:12px;color:var(--albatre);padding:12px;font-family:inherit;resize:vertical}
   .hint{color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -107,8 +123,10 @@
   <div id="end">
     <div class="p-cat">Séance terminée</div>
     <div class="p-title" id="endTitle">Comment te sens-tu ?</div>
-    <div class="hint">Intensité de l'expérience</div>
-    <div class="intensity" id="intensity"></div>
+    <fieldset class="intensity-set">
+      <legend class="hint">Intensité de l'expérience (1 à 5)</legend>
+      <div class="intensity" id="intensity"></div>
+    </fieldset>
     <textarea id="note" placeholder="Une trace, une sensation, une image… (facultatif)"></textarea>
     <div class="ctrls">
       <button class="ghost" id="btnSkipJournal">Passer</button>
@@ -126,6 +144,8 @@
   const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
   const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const completed=()=>new Set(load(CKEY));
+  // Échappe tout texte issu du stockage local avant de l'injecter dans le HTML
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let audioOn = localStorage.getItem(AKEY)!=="off";
 
   // ---- Home + parcours (déblocage progressif) ----
@@ -136,18 +156,20 @@
       <div class="card ${u[i]?'':'locked'}" data-i="${i}">
         ${c.has(e.id)?'<div class="done">✦ accompli</div>': (u[i]?'':'<div class="lock">🔒 verrouillé</div>')}
         <div class="cat">${e.category}</div>
-        <h3>${e.title}</h3>
+        <h3><button type="button" class="card-btn"${u[i]?'':` aria-disabled="true" aria-describedby="lock-${i}"`}>${e.title}</button></h3>
         <div class="sub">${e.subtitle}</div>
         <div class="meta"><span>Niveau <b>${e.level}</b></span><span><b>${e.minutes}</b> min</span><span><b>${e.steps.length}</b> étapes</span></div>
-        ${u[i]?'':`<div class="meta"><span>Termine « ${EX[i-1].title} » pour débloquer</span></div>`}
+        ${u[i]?'':`<div class="meta"><span id="lock-${i}">Termine « ${EX[i-1].title} » pour débloquer</span></div>`}
       </div>`).join("");
     document.querySelectorAll(".card").forEach(card=>{ const i=+card.dataset.i;
       if(u[i]) card.onclick=()=>startExercise(EX[i]); });
     renderHistory();
   }
+  // Intensité bornée à 0..5 : une valeur négative ou énorme dans le stockage ne doit pas casser l'affichage
+  const dots=v=>Math.max(0,Math.min(5,Math.trunc(Number(v))||0));
   function renderHistory(){ const h=load(KEY);
     $("#hist").innerHTML = h.length ? h.slice(-8).reverse().map(r=>`
-      <div class="row"><span>${r.date} · ${r.title}</span><span class="dots">${"◆".repeat(r.intensity||0)}</span></div>`).join("")
+      <div class="row"><span>${esc(r.date)} · ${esc(r.title)}</span><span class="dots" role="img" aria-label="intensité ${dots(r.intensity)} sur 5">${"◆".repeat(dots(r.intensity))}</span></div>`).join("")
       : `<div class="empty">Aucune séance pour l'instant. Choisis un exercice ci-dessus.</div>`;
   }
 
@@ -200,8 +222,8 @@
   // ---- Journal ----
   let intensity=0;
   function renderIntensity(){ intensity=0;
-    $("#intensity").innerHTML=[1,2,3,4,5].map(n=>`<span data-n="${n}">${n}</span>`).join("");
-    document.querySelectorAll("#intensity span").forEach(s=>s.onclick=()=>{ intensity=+s.dataset.n;
+    $("#intensity").innerHTML=[1,2,3,4,5].map(n=>`<label><input type="radio" name="intensity" value="${n}"><span data-n="${n}">${n}</span></label>`).join("");
+    document.querySelectorAll("#intensity input").forEach(r=>r.onchange=()=>{ intensity=+r.value;
       document.querySelectorAll("#intensity span").forEach(x=>x.classList.toggle("on",+x.dataset.n<=intensity)); });
     $("#note").value=""; }
   function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }

@@ -1,5 +1,5 @@
 /* Service worker — Saekhmis : cache l'app pour un usage hors-ligne. */
-const CACHE = "saekhmis-v3";
+const CACHE = "saekhmis-v5";
 const ASSETS = ["./", "index.html", "app.html", "merci.html", "exercises.js", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });
