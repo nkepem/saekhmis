@@ -1,6 +1,22 @@
 /* Service worker — Saekhmis : cache l'app pour un usage hors-ligne. */
-const CACHE = "saekhmis-v5";
+// Le nom du cache est dérivé du contenu de ASSETS : `node engine/build-web.mjs` réécrit la ligne CACHE.
+// Ne pas l'éditer à la main (un test d'engine/ échoue si elle est périmée).
+const CACHE_PREFIX = "saekhmis-";
+const CACHE = CACHE_PREFIX + "9b145e24";
 const ASSETS = ["./", "index.html", "app.html", "merci.html", "exercises.js", "manifest.json", "icon-192.png", "icon-512.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });
-self.addEventListener("fetch", e => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (e) => {
+  // Ne supprime que NOS anciens caches : d'autres apps peuvent partager la même origine.
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return; // le formulaire e-mail (POST) passe directement au réseau
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+});
